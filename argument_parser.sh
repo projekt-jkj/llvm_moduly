@@ -31,6 +31,9 @@ BUILD_LLVM_LIBRARIES=OFF;
 TOOLSET=default;
 OPTIONAL_DEPENDENCIES=OFF;
 
+STATIC_LIBS=ON;
+DYNAMIC_LIBS=ON;
+
 # -----------------------
 #    main parsing loop
 # -----------------------
@@ -98,6 +101,14 @@ case $a in
 		;;
 	-force_optional_dependencies)
 		OPTIONAL_DEPENDENCIES=FORCE_ON;
+		;;
+
+# common libraries options
+	-static_libs)
+		DYNAMIC_LIBS=OFF;
+		;;
+	-dynamic_libs)
+		STATIC_LIBS=OFF;
 		;;
 
 # build_llvm_runtime options
@@ -202,6 +213,12 @@ then
 	EXE="";
 	LLVM_SYSTEM_NAME="Linux";
 	LLVM_PLATFORM_NAME="x86_64";
+
+	if [ "$DYNAMIC_LIBS" = "ON" ]
+	then
+		DYNAMIC_LIBS=OFF;
+		echo "Warning: Linux build doesn't support dynamic runtime yet.";
+	fi
 else
 	echo "Target '$TARGET' isn't supported (unknown system).";
     exit 1;

@@ -225,6 +225,11 @@ Argumenty specifické pro LLVM:
 	Při překladu pro Windows vynechá sestavení WinPthreads (včetně c11threads).
 	Při překladu pro Linux nemá efekt.
 
+-static_libs
+	Sestaví pouze staticky linkovaný runtime a knihovny LLVM/Clang.
+-dynamic_libs
+	Sestaví pouze dynamicky linkovaný runtime a knihovny LLVM/Clang.
+
 -msys={}
 	Zkopíruje dynamicky linkované knihovny ze zadaného prostředí MSYS (např. MINGW64 nebo CLANG64).
 	Díky této volbě nemusí uživatel programy spouštět v MSYS ani ručně zajišťovat závislosti.
