@@ -224,6 +224,11 @@ LLVM-specific arguments:
 	When compiling for Windows, skips WinPthreads building (including c11threads).
 	When compiling for Linux doesn't have any effect.
 
+-static_libs
+	Builds statically linked runtime and LLVM/Clang libraries only.
+-dynamic_libs
+	Builds dynamically linked runtime and LLVM/Clang libraries only.
+
 -msys={}
     Copies dynamically linked libraries from the specified MSYS environment.
     (e.g. MINGW64 or CLANG64)
