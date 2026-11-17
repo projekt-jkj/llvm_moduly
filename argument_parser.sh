@@ -241,6 +241,7 @@ INSTALL_MAIN_TOOLS_BASE="$(install_dir llvm_clang)";
 
 if [ -v CLANG_PATH ]
 then
+	LLD="${CLANG_PATH}/ld.lld${EXE}";
 	CLANG="${CLANG_PATH}/clang${EXE}";
 	CLANG_PP="${CLANG_PATH}/clang++${EXE}";
 	CLANG_CPP="${CLANG_PATH}/clang-cpp${EXE}";
@@ -248,6 +249,7 @@ then
 	LLVM_RANLIB="${CLANG_PATH}/llvm-ranlib${EXE}";
 	LLVM_DLLTOOL="${CLANG_PATH}/llvm-dlltool${EXE}";
 else
+	LLD="${INSTALL_MAIN_TOOLS_BASE}/bin/ld.lld${EXE}";
 	CLANG="${INSTALL_MAIN_TOOLS_BASE}/bin/clang${EXE}";
 	CLANG_PP="${INSTALL_MAIN_TOOLS_BASE}/bin/clang++${EXE}";
 	CLANG_CPP="${INSTALL_MAIN_TOOLS_BASE}/bin/clang-cpp${EXE}";
