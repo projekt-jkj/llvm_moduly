@@ -177,8 +177,7 @@ Společné argumenty:
 	Možnosti:
 		msvc = cl.exe a MSVC runtime knihovny
 		gcc = GCC/G++ a jeho runtime knihovny
-		clang = Clang a LLVM runtime knihovny (staticky linkované)
-		clang_dynamic = Clang a LLVM runtime knihovny (dynamicky linkované)
+		clang = Clang a LLVM runtime knihovny
 		clang_gcc = Clang a GCC runtime knihovny
 
 -log={}

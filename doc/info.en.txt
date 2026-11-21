@@ -177,8 +177,7 @@ Shared arguments:
 	Options:
 		msvc = cl.exe with MSVC runtime libraries
 		gcc = GCC/G++ with its runtime libraries
-		clang = Clang with LLVM runtime libraries (statically linked)
-		clang_dynamic = Clang with LLVM runtime libraries (dynamically linkované)
+		clang = Clang with LLVM runtime libraries
 		clang_gcc = Clang with GCC runtime libraries
 
 -log={}
