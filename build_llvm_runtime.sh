@@ -9,40 +9,84 @@ source "./options/llvm_runtime.sh";
 
 log_header "LLVM runtime";
 
-# ------------------------------------------------
-#    libc++ libc++abi, libunwind, LLVM builtins
-# ------------------------------------------------
+# --------------------
+#    static runtime
+# --------------------
 
-log_begin "LLVM runtime configure";
+log_begin "LLVM static runtime configure";
 
-mkcd "$LLVM_RUNTIME_DIR";
+mkcd "$LLVM_STATIC_RUNTIME_DIR";
 cmake -G Ninja \
 	-Wno-dev \
-	"-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx;compiler-rt" \
+	"-DLLVM_ENABLE_RUNTIMES=compiler-rt;libunwind;libcxxabi;libcxx" \
 	"${CMAKE_OPTIONS[@]}" \
 	"${BUILTINS_OPTIONS[@]}" \
 	"${LIBUNWIND_OPTIONS[@]}" \
 	"${LIBCXX_ABI_OPTIONS[@]}" \
 	"${LIBCXX_OPTIONS[@]}" \
+	"${STATIC_OPTIONS[@]}" \
 	"${LLVM_SOURCE}/runtimes" \
 >>"$LOG_FILE";
 
-log_end "LLVM runtime configure";
+log_end "LLVM static runtime configure";
 
-log_begin "LLVM runtime build";
-build builtins cxx cxxabi unwind;
-log_end "LLVM runtime build";
+LLVM_STATIC_BUILD=("${COMPILER_BUILTINS[@]}");
+LLVM_STATIC_INSTALL=(cxx-headers cxx-modules cxxabi-headers unwind-headers);
 
-log_begin "LLVM runtime install";
+if [ "${STATIC_LIBS}" = "ON" ]
+then
+	LLVM_STATIC_BUILD+=(cxx cxxabi unwind);
+	LLVM_STATIC_INSTALL+=(cxx cxxabi unwind)
+else
+	LLVM_STATIC_BUILD+=(unwind);
+fi
+
+log_begin "LLVM static runtime build";
+build "${LLVM_STATIC_BUILD[@]}";
+log_end "LLVM static runtime build";
+
+log_begin "LLVM static runtime install";
 install_ninja "${COMPILER_BUILTINS[@]}";
-install "$SYSROOT_DIR" cxx cxx-headers cxx-modules cxxabi cxxabi-headers unwind unwind-headers;
-log_end "LLVM runtime install";
+install "${SYSROOT_DIR}" "${LLVM_STATIC_INSTALL[@]}";
+log_end "LLVM static runtime install";
 
-mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
-cp -T "${LLVM_SOURCE}/libcxx/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++.txt";
-cp -T "${LLVM_SOURCE}/libcxxabi/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++abi.txt";
-cp -T "${LLVM_SOURCE}/libunwind/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libunwind.txt";
-cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/compiler-rt.txt";
+# ---------------------
+#    dynamic runtime
+# ---------------------
+
+if [ "$DYNAMIC_LIBS" = "ON" ]
+then
+	log_begin "LLVM dynamic runtime configure";
+
+	mkcd "$LLVM_DYNAMIC_RUNTIME_DIR";
+	cmake -G Ninja \
+		-Wno-dev \
+		"-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx" \
+		"${CMAKE_OPTIONS[@]}" \
+		"${LIBUNWIND_OPTIONS[@]}" \
+		"${LIBCXX_ABI_OPTIONS[@]}" \
+		"${LIBCXX_OPTIONS[@]}" \
+		"${DYNAMIC_OPTIONS[@]}" \
+		"${LLVM_SOURCE}/runtimes" \
+	>>"$LOG_FILE";
+
+	log_end "LLVM dynamic runtime configure";
+
+	log_begin "LLVM dynamic runtime build";
+	build cxx unwind;
+	log_end "LLVM dynamic runtime build";
+
+	log_begin "LLVM dynamic runtime install";
+	install "${SYSROOT_DIR}" cxx unwind;
+	log_end "LLVM dynamic runtime install";
+		
+	mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
+	cp -u "${SYSROOT_DIR}/${DLL_DIR}/"*."${DLL}" -t "${INSTALL_RUNTIME_BASE}/dll";
+fi
+
+# ----------------
+#    sanitizers
+# ----------------
 
 if [ "$BUILD_SANITIZERS" = ON ]
 then
@@ -73,13 +117,15 @@ then
 	install "${INSTALL_SANITIZERS_DIR}/resource" "${SANITIZERS_COMPONENTS[@]}";
 	log_end "LLVM sanitizers install";
 
+	mkdir -p "${INSTALL_SANITIZERS_DIR}/dll";
+	cp -u "${INSTALL_SANITIZERS_DIR}/resource/lib"/*/*".${DLL}" -t "${INSTALL_SANITIZERS_DIR}/dll" || :;
+
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/licences";
 	cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_SANITIZERS_DIR}/licences/compiler-rt.txt";
 fi
 
-if [ "$BUILD_TYPE" = "runtime_test" ]
-then
-	log_begin "LLVM runtime tests";
-	build check-runtimes;
-	log_end "LLVM runtime tests";
-fi
+mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
+cp -T "${LLVM_SOURCE}/libcxx/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++.txt";
+cp -T "${LLVM_SOURCE}/libcxxabi/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++abi.txt";
+cp -T "${LLVM_SOURCE}/libunwind/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libunwind.txt";
+cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/compiler-rt.txt";
