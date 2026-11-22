@@ -72,6 +72,7 @@ clone_sparse()
 log_header "Initialize repositories"
 
 clone_sparse "$LLVM_TAG" "https://github.com/llvm/llvm-project.git" "$LLVM_SOURCE" "${LLVM_SUBDIRECTORIES[@]}";
+git -C "$LLVM_SOURCE" apply ./external/patches/lldb_missing_include_old_mingw.diff
 
 if [ "$SYSTEM" = "win" ]
 then
