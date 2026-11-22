@@ -1,0 +1,19 @@
+diff --git a/lldb/source/API/SBFile.cpp b/lldb/source/API/SBFile.cpp
+index ab8e6e152..370a6474c 100644
+--- a/lldb/source/API/SBFile.cpp
++++ b/lldb/source/API/SBFile.cpp
+@@ -11,9 +11,14 @@
+ #include "lldb/Host/File.h"
+ #include "lldb/Utility/Instrumentation.h"
+ 
++#if _WIN32
++  #include <io.h>
++#endif
++
+ using namespace lldb;
+ using namespace lldb_private;
+ 
++
+ SBFile::~SBFile() = default;
+ 
+ SBFile::SBFile(FileSP file_sp) : m_opaque_sp(file_sp) {
