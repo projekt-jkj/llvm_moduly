@@ -1,15 +1,63 @@
 #!/bin/bash
 
-FROM="$1";
-TO="$2";
-TARGET="$3";
+set -ue
 
-shift 3;
-components=("$@");
+FROM="$(pwd)/install";
+TO="$(pwd)/dist";
 
-mkdir -p "$TO";
-for c in "${components[@]}"
+components=();
+
+for a in "$@"
 do
-	cp -r "-t$TO" "${FROM}/tools.${TARGET}/${c}"/*; 
+case $a in
+	-from=*)
+		FROM="${a#*=}";
+		;;
+	-to=*)
+		TO="${a#*=}";
+		;;
+	-target=*)
+		TARGET="${a#*=}";
+		;;
+	*)
+		components+=("$a");
+esac
 done
-cp -r "-t$TO" "${FROM}/runtime.${TARGET}"/*;
+
+mkdir -p "${TO}";
+
+install()
+{
+	cp -r "-t${TO}" "$1"/*; 
+}
+
+if [ "${#components[@]}" = 0 ]
+then
+	# install all components of the target (if set)
+
+	if [ -v TARGET ]
+	then
+		pattern="${FROM}/*.${TARGET}";
+	else
+		pattern="${FROM}/*";
+	fi
+
+	shopt -s nullglob;
+	for c in $pattern
+	do
+		install "$c";
+	done
+	shopt -u nullglob;
+else
+	# install all specified components
+
+	for c in "${components[@]}"
+	do
+		if [ -v TARGET ]
+		then
+			install "${FROM}/$c.${TARGET}";
+		else
+			install "${FROM}/$c";
+		fi
+	done
+fi

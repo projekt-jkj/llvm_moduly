@@ -48,13 +48,17 @@ Pomocné skripty:
 
 Vývojové skripty:
 
-– dev/install.sh FROM TO TARGET COMPONENTS...
+– dev/install.sh -from=FROM -to=TO -target=TARGET COMPONENTS...
   > Zkopíruje sestavené moduly do místa použití.
-  > FROM = cesta k hotovým modulům (např. ./install)
-  > TO = místo instalce (/usr/local, /$HOME/jkj apod.)
-  > TARGET = cíl použitý pro sestavení
-  > COMPONENTS = volitelný seznam komponent, které budou nainstalovány
-  > Runtime pro daný target je nainstalován vždy.
+  > Lze použít k instalaci do standardních cest (/usr/local, /$HOME/jkj apod.)
+  > FROM = cesta k hotovým modulům (výchozí: ./install)
+  > TO = místo instalce (výchozí: ./dist)
+  > TARGET = cíl použitý pro sestavení (volitelný)
+  > COMPONENTS = volitelný seznam modulů, které budou nainstalovány
+  > Pokud je COMPONENTS prázdný list, budou nainstalovány všechny moduly
+    umístěné v TO (které odpovídají TARGET, byl-li nastaven).
+  > V opačném případě budou nainstalovány pouze předané moduly
+    (jejichž název je rozšířen o TARGET, byl-li nastaven).
 
 – dev/info.sh INSTALLATION_PATH
   > Rychlá kontrola funkčnosti sady nástrojů pro C/C++.
