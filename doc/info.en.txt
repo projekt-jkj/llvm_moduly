@@ -47,13 +47,17 @@ Helper scripts:
 
 Vývojové skripty:
 
-– dev/install.sh FROM TO TARGET COMPONENTS...
+– dev/install.sh -from=FROM -to=TO -target=TARGET COMPONENTS...
   > Copies built modules to the place of use.
-  > FROM = path to finished modules (e.g. ./install)
-  > TO = installation location (/usr/local, /$HOME/jkj, etc.)
-  > TARGET = target used for building
-  > COMPONENTS = optional list of components to install
-  > Runtime for the given target is always installed.
+  > Can be used for installation into standard paths (/usr/local, /$HOME/jkj, etc.)
+  > FROM = path to finished modules (default: ./install)
+  > TO = installation location (default: ./dist)
+  > TARGET = target used for building (optional)
+  > COMPONENTS = optional list of modules to install
+  > If COMPONENTS is empty list, all modules located in FROM
+    (matching TARGET if set) will be installed.
+  > Otherwise only given modules will be installed
+    (their names is extended with TARGET if set).
 
 – dev/info.sh INSTALLATION_PATH
   > Quick sanity check for the C/C++ toolchain.
