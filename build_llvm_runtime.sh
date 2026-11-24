@@ -38,7 +38,7 @@ then
 	LLVM_STATIC_BUILD+=(cxx cxxabi unwind);
 	LLVM_STATIC_INSTALL+=(cxx cxxabi unwind)
 else
-	LLVM_STATIC_BUILD+=(unwind);
+	LLVM_STATIC_BUILD+=(unwind generate-cxx-headers generate-cxxabi-headers);
 fi
 
 log_begin "LLVM static runtime build";
@@ -49,6 +49,12 @@ log_begin "LLVM static runtime install";
 install_ninja "${COMPILER_BUILTINS[@]}";
 install "${SYSROOT_DIR}" "${LLVM_STATIC_INSTALL[@]}";
 log_end "LLVM static runtime install";
+
+mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
+cp -T "${LLVM_SOURCE}/libcxx/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++.txt";
+cp -T "${LLVM_SOURCE}/libcxxabi/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++abi.txt";
+cp -T "${LLVM_SOURCE}/libunwind/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libunwind.txt";
+cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/compiler-rt.txt";
 
 # ---------------------
 #    dynamic runtime
@@ -123,9 +129,3 @@ then
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/licences";
 	cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_SANITIZERS_DIR}/licences/compiler-rt.txt";
 fi
-
-mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
-cp -T "${LLVM_SOURCE}/libcxx/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++.txt";
-cp -T "${LLVM_SOURCE}/libcxxabi/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++abi.txt";
-cp -T "${LLVM_SOURCE}/libunwind/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libunwind.txt";
-cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/compiler-rt.txt";
