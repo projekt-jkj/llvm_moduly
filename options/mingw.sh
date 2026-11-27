@@ -21,3 +21,16 @@ MINGW_PTHREADS_OPTIONS=(
 	"--with-sysroot=${SYSROOT_DIR}"
 	--disable-dependency-tracking
 );
+
+if [ "${STATIC_LIBS}" = "ON" ]
+then
+	MINGW_PTHREADS_OPTIONS+=(--enable-static=yes);
+else
+	MINGW_PTHREADS_OPTIONS+=(--enable-static=no);
+fi
+if [ "${DYNAMIC_LIBS}" = "ON" ]
+then
+	MINGW_PTHREADS_OPTIONS+=(--enable-shared=yes);
+else
+	MINGW_PTHREADS_OPTIONS+=(--enable-shared=no);
+fi

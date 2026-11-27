@@ -271,6 +271,7 @@ then
 	LLVM_AR="${CLANG_PATH}/llvm-ar${EXE}";
 	LLVM_RANLIB="${CLANG_PATH}/llvm-ranlib${EXE}";
 	LLVM_DLLTOOL="${CLANG_PATH}/llvm-dlltool${EXE}";
+	LLVM_WINDRES="${CLANG_PATH}/llvm-windres${EXE}";
 else
 	LLD="${INSTALL_MAIN_TOOLS_BASE}/bin/ld.lld${EXE}";
 	CLANG="${INSTALL_MAIN_TOOLS_BASE}/bin/clang${EXE}";
@@ -279,6 +280,7 @@ else
 	LLVM_AR="${INSTALL_MAIN_TOOLS_BASE}/bin/llvm-ar${EXE}";
 	LLVM_RANLIB="${INSTALL_MAIN_TOOLS_BASE}/bin/llvm-ranlib${EXE}";
 	LLVM_DLLTOOL="${INSTALL_MAIN_TOOLS_BASE}/bin/llvm-dlltool${EXE}";
+	LLVM_WINDRES="${INSTALL_MAIN_TOOLS_BASE}/bin/llvm-windres${EXE}";
 fi
 
 RESOURCE_DIR="${INSTALL_RUNTIME_BASE}/resource";

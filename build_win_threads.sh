@@ -11,14 +11,17 @@ source "./helpers.sh";
 
 log_header "MinGW";
 
-MINGW_PTHREADS_DIR="${BUILD_BASE}/mingw_pthreads_${MINGW_TAG}";
+MINGW_PTHREADS_DIR="${BUILD_BASE}/mingw_winpthreads_${MINGW_TAG}";
 mkcd "${MINGW_PTHREADS_DIR}";
 
 log_begin "MinGW WinPthreads";
 {
+	export LD="$LLD -m i386pep";
+	export CC="$CLANG -resource-dir=${RESOURCE_DIR}";
+
 	"${MINGW_SOURCE}/mingw-w64-libraries/winpthreads/configure" \
 		"${MINGW_COMMON_OPTIONS[@]}" \
-		"${MINGW_PTHREADS_OPTIONS[@]}";
+		"${MINGW_PTHREADS_OPTIONS[@]}"
 
 	make "-j$CORES";
 	make install;
