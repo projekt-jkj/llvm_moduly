@@ -31,6 +31,7 @@ LLVM_CLANG=(
 	llvm-strings
 	llvm-strip
 	llvm-symbolizer
+	llvm-windres
 
 	bash-autocomplete
 );
