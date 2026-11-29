@@ -129,7 +129,7 @@ then
 fi
 if [ "$STATIC_LIBS" ]
 then
-	LLVM_LIBRARIES=(
+	LLVM_LIBRARIES+=(
 		LLVMABI
 		LLVMAggressiveInstCombine
 		LLVMAnalysis
