@@ -124,7 +124,7 @@ then
 	log_end "LLVM sanitizers install";
 
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/dll";
-	cp -u "${INSTALL_SANITIZERS_DIR}/resource/lib"/*/*".${DLL}" -t "${INSTALL_SANITIZERS_DIR}/dll" || :;
+	cp -u "${INSTALL_SANITIZERS_DIR}/resource/lib"/*/*".${DLL}" -t "${INSTALL_SANITIZERS_DIR}/dll";
 
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/licences";
 	cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_SANITIZERS_DIR}/licences/compiler-rt.txt";

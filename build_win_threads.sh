@@ -25,6 +25,9 @@ log_begin "MinGW WinPthreads";
 
 	make "-j$CORES";
 	make install;
+	
+	mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
+	cp -u "${SYSROOT_DIR}/bin/libwinpthread-1.dll" -t "${INSTALL_RUNTIME_BASE}/dll";
 } \
 >>"$LOG_FILE";
 
