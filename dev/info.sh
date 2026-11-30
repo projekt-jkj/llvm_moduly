@@ -7,8 +7,7 @@
 
 set -ue;
 
-
-ROOT="$1";
+TARGET="$1";
 shift;
 
 C_COMPILATION_CHECK=OFF;
@@ -76,13 +75,13 @@ then
 	if [ "$STATIC_CHECK" = "ON" ]
 	then
 		echo "Static linking";
-		./test/base/c.sh static "$ROOT" "base";
+		./test/base/c.sh static "$TARGET" "base";
 	fi
 
 	if [ "$DYNAMIC_CHECK" = "ON" ]
 	then
 		echo "Dynamic linking";
-		./test/base/c.sh dynamic "$ROOT" "base";
+		./test/base/c.sh dynamic "$TARGET" "base";
 	fi
 fi
 
@@ -96,13 +95,13 @@ then
 	if [ "$STATIC_CHECK" = "ON" ]
 	then
 		echo "Static linking";
-		./test/base/cpp.sh static "$ROOT" "base";
+		./test/base/cpp.sh static "$TARGET" "base";
 	fi
 
 	if [ "$DYNAMIC_CHECK" = "ON" ]
 	then
 		echo "Dynamic linking";
-		./test/base/cpp.sh dynamic "$ROOT" "base";
+		./test/base/cpp.sh dynamic "$TARGET" "base";
 	fi
 fi
 
@@ -116,13 +115,13 @@ then
 	if [ "$STATIC_CHECK" = "ON" ]
 	then
 		echo "Static linking";
-		./test/threads/check.sh static "$ROOT" "threads";
+		./test/threads/check.sh static "$TARGET" "threads";
 	fi
 
 	if [ "$DYNAMIC_CHECK" = "ON" ]
 	then
 		echo "Dynamic linking";
-		./test/threads/check.sh dynamic "$ROOT" "threads";
+		./test/threads/check.sh dynamic "$TARGET" "threads";
 	fi
 fi
 
@@ -136,13 +135,13 @@ then
 	if [ "$STATIC_CHECK" = "ON" ]
 	then
 		echo "Static linking";
-		./test/other_cpp/check.sh static "$ROOT" "other_cpp";
+		./test/other_cpp/check.sh static "$TARGET" "other_cpp";
 	fi
 
 	if [ "$DYNAMIC_CHECK" = "ON" ]
 	then
 		echo "Dynamic linking";
-		./test/other_cpp/check.sh dynamic "$ROOT" "other_cpp";
+		./test/other_cpp/check.sh dynamic "$TARGET" "other_cpp";
 	fi
 fi
 

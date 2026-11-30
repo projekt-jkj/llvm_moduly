@@ -4,22 +4,23 @@
 # shellcheck source=/dev/null
 
 mode="$1";
-root="$2";
+target="$2";
 test_path="./test/$3";
 build_path="./test/build";
+root="$(pwd)/install";
 
-CC="/c/Users/Saša/scoop/apps/mingw-mstorsjo-llvm-ucrt/current/bin/clang";
-CXX="${root}/bin/clang++";
-MODULE_STD="${root}/sysroot/share/libc++/v1/std.cppm";
+CC="${root}/llvm_clang.${target}/bin/clang";
+CXX="${root}/llvm_clang.${target}/bin/clang++";
+MODULE_STD="${root}/runtime.${target}/sysroot/share/libc++/v1/std.cppm";
 
 CFLAGS=(
-	--sysroot=./install/runtime.win_x64/sysroot
-	-resource-dir=./install/runtime.win_x64/resource
+	"--sysroot=${root}/runtime.${target}/sysroot"
+	"-resource-dir=${root}/runtime.${target}/resource"
 	-std=c23
 );
 CXXFLAGS=(
-	--sysroot=./install/runtime.win_x64/sysroot
-	-resource-dir=./install/runtime.win_x64/resource
+	"--sysroot=${root}/runtime.${target}/sysroot"
+	"-resource-dir=${root}/runtime.${target}/resource"
 	-std=c++23
 );
 
@@ -31,7 +32,7 @@ then
 	CXXFLAGS+=(-static);
 elif [ "$mode" = "dynamic" ]
 then
-	PATH="$(pwd)/install/runtime.win_x64/dll:$PATH";
+	PATH="${root}/runtime.${target}/dll:$PATH";
 	build_path="${build_path}_dynamic";
 else
 	echo "Invalid mode „$mode“.";
