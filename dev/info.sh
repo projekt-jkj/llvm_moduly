@@ -5,109 +5,149 @@
 # It is a temporary development script intended for local testing and is not configurable for custom installation prefixes.
 # Users building with a different layout or install path may need to adjust or replace it.
 
-set -ue
+set -ue;
 
-TEST_PATH="$(pwd)/tests";
-
-C_EXE="$TEST_PATH/c.exe";
-CPP_EXE="$TEST_PATH/cpp.exe";
-FILESYSTEM_EXE="$TEST_PATH/filesystem.exe";
-THREADS_EXE="$TEST_PATH/threads.exe";
-EXCEPTIONS_EXE="$TEST_PATH/exceptions.exe";
-STD_EXE="$TEST_PATH/std.exe";
 
 ROOT="$1";
-CLANG_PATH="$ROOT/bin";
-STD_MODULE_PATH="$ROOT/sysroot/share/libc++/v1/std.cppm";
+shift;
 
-CFLAGS="${CFLAGS:-} -static";
-CXXFLAGS="${CXXFLAGS:-} -static -std=c++23";
+C_COMPILATION_CHECK=OFF;
+CPP_COMPILATION_CHECK=OFF;
+THREAD_CHECK=OFF;
+OTHER_CPP=OFF;
+ALL_CHECKS=ON;
 
-echo ""
+STATIC_CHECK=OFF;
+DYNAMIC_CHECK=OFF;
+
+
+for arg in "$@"
+do
+case "$arg" in
+	static|-static)
+		STATIC_CHECK=ON;
+		;;
+	dynamic|-dynamic)
+		DYNAMIC_CHECK=ON;
+		;;
+	base|-base)
+		C_COMPILATION_CHECK=ON;
+		CPP_COMPILATION_CHECK=ON;
+		ALL_CHECKS=OFF;
+		;;
+	c|-c)
+		C_COMPILATION_CHECK=ON;
+		ALL_CHECKS=OFF;
+		;;
+	cpp|-cpp)
+		CPP_COMPILATION_CHECK=ON;
+		ALL_CHECKS=OFF;
+		;;
+	thread|-thread)
+		THREAD_CHECK=ON;
+		ALL_CHECKS=OFF;
+		;;
+	other|-other)
+		OTHER_CPP=ON;
+		ALL_CHECKS=OFF;
+		;;
+esac
+done
+
+if [ "$ALL_CHECKS" = "ON" ]
+then
+	C_COMPILATION_CHECK=ON;
+	CPP_COMPILATION_CHECK=ON;
+	THREAD_CHECK=ON;
+	OTHER_CPP=ON;
+fi
+if [ "$STATIC_CHECK" = "OFF" ] && [ "$DYNAMIC_CHECK" = "OFF" ]
+then
+	STATIC_CHECK=ON;
+	DYNAMIC_CHECK=ON;
+fi
+
+if [ "$C_COMPILATION_CHECK" = "ON" ]
+then
+	echo "==========================="
+	echo "       C compilation       "
+	echo "==========================="
+
+	if [ "$STATIC_CHECK" = "ON" ]
+	then
+		echo "Static linking";
+		./test/base/c.sh static "$ROOT" "base";
+	fi
+
+	if [ "$DYNAMIC_CHECK" = "ON" ]
+	then
+		echo "Dynamic linking";
+		./test/base/c.sh dynamic "$ROOT" "base";
+	fi
+fi
+
+if [ "$CPP_COMPILATION_CHECK" = "ON" ]
+then
+	echo ""
+	echo "==========================="
+	echo "      C++ compilation      "
+	echo "==========================="
+
+	if [ "$STATIC_CHECK" = "ON" ]
+	then
+		echo "Static linking";
+		./test/base/cpp.sh static "$ROOT" "base";
+	fi
+
+	if [ "$DYNAMIC_CHECK" = "ON" ]
+	then
+		echo "Dynamic linking";
+		./test/base/cpp.sh dynamic "$ROOT" "base";
+	fi
+fi
+
+if [ "$THREAD_CHECK" = "ON" ]
+then
+	echo ""
+	echo "==========================="
+	echo "       thread check        "
+	echo "==========================="
+
+	if [ "$STATIC_CHECK" = "ON" ]
+	then
+		echo "Static linking";
+		./test/threads/check.sh static "$ROOT" "threads";
+	fi
+
+	if [ "$DYNAMIC_CHECK" = "ON" ]
+	then
+		echo "Dynamic linking";
+		./test/threads/check.sh dynamic "$ROOT" "threads";
+	fi
+fi
+
+if [ "$OTHER_CPP" = "ON" ]
+then
+	echo ""
+	echo "==========================="
+	echo "     other C++ checks      "
+	echo "==========================="
+
+	if [ "$STATIC_CHECK" = "ON" ]
+	then
+		echo "Static linking";
+		./test/other_cpp/check.sh static "$ROOT" "other_cpp";
+	fi
+
+	if [ "$DYNAMIC_CHECK" = "ON" ]
+	then
+		echo "Dynamic linking";
+		./test/other_cpp/check.sh dynamic "$ROOT" "other_cpp";
+	fi
+fi
+
+echo "";
 echo "==========================="
-echo "       c compilation       "
-echo "==========================="
-echo ""
-
-"$CLANG_PATH/clang" $CFLAGS -v "$TEST_PATH/main.c" -o "$C_EXE";
-
-echo ""
-echo "---------------------------"
-echo "        run output         "
-echo "---------------------------"
-echo ""
-
-"$C_EXE";
-
-echo ""
-echo "---------------------------"
-echo "     dynamic libraries     "
-echo "---------------------------"
-echo ""
-
-ldd "$C_EXE" || true;
-
-echo ""
-echo "==========================="
-echo "      cpp compilation      "
-echo "==========================="
-echo ""
-
-"$CLANG_PATH/clang++" $CXXFLAGS -v "$TEST_PATH/main.cpp" -o "$CPP_EXE";
-
-echo ""
-echo "---------------------------"
-echo "        run output         "
-echo "---------------------------"
-echo ""
-
-"$CPP_EXE";
-
-echo ""
-echo "---------------------------"
-echo "     dynamic libraries     "
-echo "---------------------------"
-echo ""
-
-ldd "$CPP_EXE" || true;
-
-echo ""
-echo "==========================="
-echo "       thread check        "
-echo "==========================="
-echo ""
-
-"$CLANG_PATH/clang++" $CXXFLAGS "$TEST_PATH/threads.cpp" -o "$THREADS_EXE";
-"$THREADS_EXE";
-
-echo ""
-echo "==========================="
-echo "     filesystem check      "
-echo "==========================="
-echo ""
-
-"$CLANG_PATH/clang++" $CXXFLAGS "$TEST_PATH/filesystem.cpp" -o "$FILESYSTEM_EXE";
-"$FILESYSTEM_EXE";
-
-echo ""
-echo "==========================="
-echo "     exceptions check      "
-echo "==========================="
-echo ""
-
-"$CLANG_PATH/clang++" $CXXFLAGS "$TEST_PATH/exceptions.cpp" -o "$EXCEPTIONS_EXE";
-"$EXCEPTIONS_EXE";
-
-echo ""
-echo "==========================="
-echo "     import std check      "
-echo "==========================="
-echo ""
-
-"$CLANG_PATH/clang++" $CXXFLAGS -x c++-module "$STD_MODULE_PATH" --precompile -o "$TEST_PATH/std.pcm";
-"$CLANG_PATH/clang++" $CXXFLAGS "$TEST_PATH/std.cpp" "-fprebuilt-module-path=$TEST_PATH" "$TEST_PATH/std.pcm" -o "$STD_EXE";
-"$STD_EXE";
-
 echo "";
 echo "info.sh ended successfully"
 echo "";
