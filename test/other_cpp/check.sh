@@ -35,8 +35,6 @@ echo "     import std check      "
 echo "---------------------------"
 echo ""
 
-MODULE_STD="./install/runtime.win_x64/sysroot/share/libc++/v1/std.cppm";
-
 EXE="${build_path}/module_std.exe";
 "$CXX" "${CXXFLAGS[@]}" -x c++-module "${MODULE_STD}" --precompile \
 	-Wno-reserved-module-identifier \
