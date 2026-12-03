@@ -108,3 +108,7 @@ log_end()
 {
 	echo "=== [$1] OK ===" | tee -a "$LOG_FILE";
 }
+log_licence()
+{
+	echo "$1 licence installed.";
+}

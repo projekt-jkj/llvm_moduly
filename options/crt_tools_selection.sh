@@ -13,3 +13,8 @@ export CFLAGS="-resource-dir=${RESOURCE_DIR} --sysroot=${SYSROOT_DIR}";
 export CXXFLAGS="-resource-dir=${RESOURCE_DIR} --sysroot=${SYSROOT_DIR}";
 export CPPFLAGS="-resource-dir=${RESOURCE_DIR} --sysroot=${SYSROOT_DIR}";
 export RCFLAGS="-I ${SYSROOT_DIR}/include -resource-dir=${RESOURCE_DIR}";
+
+if [ "$SYSTEM" = "lin" ]
+then
+	export LDFLAGS="${RESOURCE_DIR}/lib/linux/libclang_rt.builtins-${LLVM_PLATFORM_NAME}.a";
+fi

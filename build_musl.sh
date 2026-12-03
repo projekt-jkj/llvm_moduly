@@ -4,15 +4,11 @@ set -ue;
 
 source "./argument_parser.sh";
 source "./options/crt_tools_selection.sh";
+source "./options/musl.sh";
 source "./helpers.sh";
 
 log_header "Musl";
 
-MUSL_OPTIONS=(
-	"--prefix=${SYSROOT_DIR}"
-	"--target=${MUSL_TARGET}"
-	--disable-shared
-);
 MUSl_DIR="${BUILD_BASE}/musl_${MUSL_TAG}";
 mkcd "${MUSl_DIR}";
 

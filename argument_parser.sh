@@ -105,9 +105,11 @@ case $a in
 
 # common libraries options
 	-static_libs)
+		STATIC_LIBS=ON;
 		DYNAMIC_LIBS=OFF;
 		;;
 	-dynamic_libs)
+		DYNAMIC_LIBS=ON;
 		STATIC_LIBS=OFF;
 		;;
 
@@ -219,12 +221,6 @@ then
 
 	LLVM_SYSTEM_NAME="Linux";
 	LLVM_PLATFORM_NAME="x86_64";
-
-	if [ "$DYNAMIC_LIBS" = "ON" ]
-	then
-		DYNAMIC_LIBS=OFF;
-		echo "Warning: Linux build doesn't support dynamic runtime yet.";
-	fi
 else
 	echo "Target '$TARGET' isn't supported (unknown system).";
     exit 1;
