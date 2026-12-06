@@ -6,6 +6,7 @@ source "./argument_parser.sh";
 source "./helpers.sh";
 source "./options/llvm_runtime.sh";
 source "./options/mingw.sh";
+source "./options/musl.sh";
 
 log_header "Base headers installation";
 
@@ -45,8 +46,6 @@ then
 		"${MINGW_SOURCE}/mingw-w64-headers/configure" \
 			"${MINGW_COMMON_OPTIONS[@]}" \
 			"${MINGW_HEADERS_OPTIONS[@]}";
-
-		make "-j$CORES";
 		make install;
 	} \
 	>>"$LOG_FILE";
@@ -61,6 +60,7 @@ then
 			-C "${LINUX_SOURCE}" \
 			headers_install;
 
+		mkdir -p "$INSTALL_RUNTIME_BASE/licences";
 		cp -T \
 			"${LINUX_SOURCE}/COPYING" \
 			"$INSTALL_RUNTIME_BASE/licences/linux.txt";
