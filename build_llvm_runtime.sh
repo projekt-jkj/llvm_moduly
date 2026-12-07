@@ -1,6 +1,7 @@
 #!/bin/bash
 # shellcheck source=/dev/null
 set -ue;
+shopt -s nullglob;
 
 source "./argument_parser.sh";
 source "./helpers.sh";
@@ -18,9 +19,8 @@ log_begin "LLVM static runtime configure";
 mkcd "$LLVM_STATIC_RUNTIME_DIR";
 cmake -G Ninja \
 	-Wno-dev \
-	"-DLLVM_ENABLE_RUNTIMES=compiler-rt;libunwind;libcxxabi;libcxx" \
+	"-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx" \
 	"${CMAKE_OPTIONS[@]}" \
-	"${BUILTINS_OPTIONS[@]}" \
 	"${LIBUNWIND_OPTIONS[@]}" \
 	"${LIBCXX_ABI_OPTIONS[@]}" \
 	"${LIBCXX_OPTIONS[@]}" \
@@ -30,7 +30,7 @@ cmake -G Ninja \
 
 log_end "LLVM static runtime configure";
 
-LLVM_STATIC_BUILD=("${COMPILER_BUILTINS[@]}");
+LLVM_STATIC_BUILD=();
 LLVM_STATIC_INSTALL=(cxx-headers cxx-modules cxxabi-headers unwind-headers);
 
 if [ "${STATIC_LIBS}" = "ON" ]
@@ -46,7 +46,6 @@ build "${LLVM_STATIC_BUILD[@]}";
 log_end "LLVM static runtime build";
 
 log_begin "LLVM static runtime install";
-install_ninja "${COMPILER_BUILTINS[@]}";
 install "${SYSROOT_DIR}" "${LLVM_STATIC_INSTALL[@]}";
 log_end "LLVM static runtime install";
 
@@ -54,7 +53,7 @@ mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
 cp -T "${LLVM_SOURCE}/libcxx/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++.txt";
 cp -T "${LLVM_SOURCE}/libcxxabi/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++abi.txt";
 cp -T "${LLVM_SOURCE}/libunwind/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libunwind.txt";
-cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/compiler-rt.txt";
+log_licence "LLVM runtime" >>"$LOG_FILE";
 
 # ---------------------
 #    dynamic runtime

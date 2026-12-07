@@ -4,7 +4,8 @@ set -ue;
 
 source "argument_parser.sh";
 
-./install_resource_headers.sh "$@";
+./install_headers.sh "$@";
+./build_builtins.sh "$@";
 
 if [ "$SYSTEM" = "win" ]
 then

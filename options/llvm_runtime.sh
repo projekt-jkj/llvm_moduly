@@ -74,6 +74,7 @@ then
 	LIBCXX_OPTIONS+=(-DLIBCXX_INCLUDE_TESTS=OFF);
 
 	LLVM_RESOURCE_HEADERS_DIR="${BUILD_BASE}/llvm_resource_headers_${LLVM_TAG}";
+	LLVM_BUILTINS_DIR="${BUILD_BASE}/llvm_builtins_${LLVM_TAG}";
 	LLVM_STATIC_RUNTIME_DIR="${BUILD_BASE}/llvm_static_runtime_${LLVM_TAG}";
 	LLVM_DYNAMIC_RUNTIME_DIR="${BUILD_BASE}/llvm_dynamic_runtime_${LLVM_TAG}";
 	LLVM_SANITIZERS_DIR="${BUILD_BASE}/llvm_sanitizers_${LLVM_TAG}";
