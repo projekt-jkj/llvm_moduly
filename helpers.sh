@@ -67,6 +67,28 @@ install_ninja()
 
 	ninja "${targets[@]}" >>"$LOG_FILE";
 }
+move_dll()
+{
+	local name="$1";
+	local from="$2";
+	local to="${INSTALL_RUNTIME_BASE}/dll";
+
+	if [ "$SYSTEM" = "win" ]
+	then
+		cp -u -T "${from}/bin/${name}.dll" "${to}/${name}.dll";
+	elif [ "$SYSTEM" = "lin" ]
+	then
+		local original="${from}/lib/${name}.so";
+		local moved="${to}/${name}.dll";
+		cp -L -u -T "${original}" "${moved}";
+		
+		rm -f "${original}"*;
+		echo "INPUT ( ../../dll/${name}.dll )" >"$original";
+	fi
+}
+
+	echo "INPUT ( $2 )" >"$original";
+}
 
 #shellcheck disable=SC1087
 #shellcheck disable=SC2154

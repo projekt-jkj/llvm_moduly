@@ -23,7 +23,13 @@ make "-j$CORES" >>"$LOG_FILE";
 log_end "Musl build";
 
 log_begin "Musl install";
+
+rm -f "${SYSROOT_DIR}/lib/libc.so"
 make install >>"$LOG_FILE";
+
+mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
+move_dll libc "${SYSROOT_DIR}";
+
 log_end "Musl install";
 
 mkdir -p "$INSTALL_RUNTIME_BASE/licences";

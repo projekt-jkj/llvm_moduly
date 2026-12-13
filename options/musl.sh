@@ -3,6 +3,7 @@
 
 MUSL_OPTIONS=(
 	"--prefix=${SYSROOT_DIR}"
+	"--syslibdir=${INSTALL_RUNTIME_BASE}/dll"
 	"--target=${MUSL_TARGET}"
 );
 
