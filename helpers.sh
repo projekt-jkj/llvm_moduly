@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# shellcheck disable=SC2016
 # shellcheck disable=SC2034
 
 mkcd()
@@ -90,8 +91,30 @@ move_dll()
 		echo "INPUT ( ../../dll/${name}.dll )" >"$original";
 	fi
 }
+patch_dll()
+{
+	if [ "$SYSTEM" = "lin" ]
+	then
+		local path="$1";
+		local name="$2";
 
-	echo "INPUT ( $2 )" >"$original";
+		patchelf --set-soname "$name" "$path/$name";
+		patchelf --set-rpath '$ORIGIN' "$path/$name";
+
+		dependencies="$(patchelf --print-needed "$path/$name")";
+		for dll in $dependencies
+		do
+			echo "$dll";
+			patchelf --remove-needed "$dll" "$path/$name";
+		done
+
+		shift 2;
+		for dll in "$@"
+		do
+			patchelf --add-needed "$dll" "$path/$name";
+			shift;
+		done
+	fi
 }
 
 #shellcheck disable=SC1087

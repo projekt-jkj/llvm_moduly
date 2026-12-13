@@ -82,11 +82,18 @@ then
 	log_end "LLVM dynamic runtime build";
 
 	log_begin "LLVM dynamic runtime install";
+	
+	rm -f "${SYSROOT_DIR}/lib/libc++.so" "${SYSROOT_DIR}/lib/libunwind.so"
 	install "${SYSROOT_DIR}" cxx unwind;
-	log_end "LLVM dynamic runtime install";
 		
 	mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
-	cp -u "${SYSROOT_DIR}/${DLL_DIR}/"*."${DLL}" -t "${INSTALL_RUNTIME_BASE}/dll";
+	move_dll libunwind "${SYSROOT_DIR}";
+	move_dll libc++ "${SYSROOT_DIR}";
+
+	patch_dll "${INSTALL_RUNTIME_BASE}/dll" libunwind.dll libc.dll
+	patch_dll "${INSTALL_RUNTIME_BASE}/dll" libc++.dll libunwind.dll libc.dll
+
+	log_end "LLVM dynamic runtime install";
 fi
 
 # ----------------
