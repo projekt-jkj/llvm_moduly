@@ -29,6 +29,8 @@ make install >>"$LOG_FILE";
 
 mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
 move_dll libc "${SYSROOT_DIR}";
+mklink "${INSTALL_RUNTIME_BASE}/dll/ld-musl-x86_64.so.1" "${INSTALL_RUNTIME_BASE}/dll/libc.dll";
+mklink "${INSTALL_RUNTIME_BASE}/dll/ldd" "${INSTALL_RUNTIME_BASE}/dll/libc.dll";
 
 log_end "Musl install";
 

@@ -6,6 +6,10 @@ mkcd()
 	mkdir -p "$1";
     cd "$1" || exit 1;
 }
+mklink()
+{
+	ln -r -f -s "$2" "$1";
+}
 join()
 {
 	local IFS=";";
