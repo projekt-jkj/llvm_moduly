@@ -76,19 +76,19 @@ move_dll()
 {
 	local name="$1";
 	local from="$2";
-	local to="${INSTALL_RUNTIME_BASE}/dll";
+	local to="${3-$INSTALL_RUNTIME_BASE/dll}";
 
 	if [ "$SYSTEM" = "win" ]
 	then
-		cp -u -T "${from}/bin/${name}.dll" "${to}/${name}.dll";
+		cp -u -T "${from}/${name}.dll" "${to}/${name}.dll";
 	elif [ "$SYSTEM" = "lin" ]
 	then
-		local original="${from}/lib/${name}.so";
+		local original="${from}/${name}.so";
 		local moved="${to}/${name}.dll";
 		cp -L -u -T "${original}" "${moved}";
 		
 		rm -f "${original}"*;
-		echo "INPUT ( ../../dll/${name}.dll )" >"$original";
+		echo "INPUT ( $(realpath --relative-to="$from" "$moved") )" >"$original";
 	fi
 }
 patch_dll()

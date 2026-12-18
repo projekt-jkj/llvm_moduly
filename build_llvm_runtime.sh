@@ -87,8 +87,8 @@ then
 	install "${SYSROOT_DIR}" cxx unwind;
 		
 	mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
-	move_dll libunwind "${SYSROOT_DIR}";
-	move_dll libc++ "${SYSROOT_DIR}";
+	move_dll libunwind "${SYSROOT_DIR}/${DLL_DIR}";
+	move_dll libc++ "${SYSROOT_DIR}/${DLL_DIR}";
 
 	patch_dll "${INSTALL_RUNTIME_BASE}/dll" libunwind.dll libc.dll
 	patch_dll "${INSTALL_RUNTIME_BASE}/dll" libc++.dll libunwind.dll libc.dll
@@ -103,6 +103,7 @@ fi
 if [ "$BUILD_SANITIZERS" = ON ]
 then
 	INSTALL_SANITIZERS_DIR="$(install_dir sanitizers)";
+	SANITIZERS_RESOURCE_DIR="${INSTALL_SANITIZERS_DIR}/resource/lib/${OS_NAME}"
 
 	log_begin "LLVM sanitizers configure";
 
@@ -126,12 +127,25 @@ then
 	log_end "LLVM sanitizers build";
 	
 	log_begin "LLVM sanitizers install";
-	install "${INSTALL_SANITIZERS_DIR}/resource" "${SANITIZERS_COMPONENTS[@]}";
-	log_end "LLVM sanitizers install";
+
+	rm -f "${SANITIZERS_RESOURCE_DIR}/*.so";
+	install_ninja "${SANITIZERS[@]}";
 
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/dll";
-	cp -u "${INSTALL_SANITIZERS_DIR}/resource/lib"/*/*".${DLL}" -t "${INSTALL_SANITIZERS_DIR}/dll";
+	SANITIZERS_DLL="$(find "${SANITIZERS_RESOURCE_DIR}" -maxdepth 1 -regex '.*\.\(so\|dll\)')";
+
+	shopt -s extglob;
+	while read -r dll
+	do
+		name="${dll##*/}";
+		core_name="${name%.*}";
+		move_dll "$core_name" "${SANITIZERS_RESOURCE_DIR}" "${INSTALL_SANITIZERS_DIR}/dll";
+		patch_dll "${INSTALL_SANITIZERS_DIR}/dll" "${core_name}.dll" libc++.dll libunwind.dll libc.dll;
+	done <<<"$SANITIZERS_DLL";
+
+	log_end "LLVM sanitizers install";
 
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/licences";
 	cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_SANITIZERS_DIR}/licences/compiler-rt.txt";
+	log_licence "LLVM sanitizers" >>"$LOG_FILE";
 fi

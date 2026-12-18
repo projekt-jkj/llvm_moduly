@@ -211,6 +211,7 @@ then
 	DLL="dll";
 	DLL_DIR="bin";
 
+	OS_NAME="windows";
 	LLVM_SYSTEM_NAME="Windows";
 	LLVM_PLATFORM_NAME="x86_64";
 elif [ "$SYSTEM" = "lin" ]
@@ -219,6 +220,7 @@ then
 	DLL="so";
 	DLL_DIR="lib";
 
+	OS_NAME="linux";
 	LLVM_SYSTEM_NAME="Linux";
 	LLVM_PLATFORM_NAME="x86_64";
 else
