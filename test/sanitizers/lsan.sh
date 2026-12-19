@@ -1,0 +1,33 @@
+#!/bin/bash
+# shellcheck disable=SC1111
+# shellcheck disable=SC2154
+# shellcheck source=/dev/null
+
+set -ue;
+
+source "./test/common.sh";
+
+mkdir -p "${build_path}";
+
+CFLAGS+=(-fsanitize=leak);
+CXXFLAGS+=(-fsanitize=leak);
+
+echo ""
+echo "---------------------------"
+echo "      lsan C++ check       "
+echo "---------------------------"
+echo ""
+
+EXE="${build_path}/lsan.exe";
+"${CC}" "${CFLAGS[@]}" "${test_path}/lsan.c" -o "${EXE}";
+
+log_run;
+"${EXE}" || true;
+
+log_dependencies;
+"${LDD}" "${EXE}" || true;
+
+
+shopt -s nullglob;
+rm "${root}/sanitizers.${target}/resource/lib"/*/libclang_rt.builtins-*.a;
+rm "${root}/sanitizers.${target}/resource/lib"/*/clang_rt.crt*.o;
