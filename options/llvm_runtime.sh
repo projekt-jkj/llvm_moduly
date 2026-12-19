@@ -4,10 +4,6 @@
 
 source "./options/common.sh";
 
-CMAKE_OPTIONS=(
-	"${CMAKE_RUNTIME_OPTIONS[@]}"
-	"-DCMAKE_INSTALL_PREFIX=${RESOURCE_DIR}"
-);
 BUILTINS_OPTIONS=(
 	-DCOMPILER_RT_BUILD_BUILTINS=ON
 	-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON
@@ -33,8 +29,6 @@ COMPILER_RT_OPTIONS=(
 	-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON
 	-DCOMPILER_RT_BUILD_BUILTINS=OFF
 	-DSANITIZER_CXX_ABI=libc++
-	-DCMAKE_SHARED_LINKER_FLAGS="-lc++ -lunwind"
-	"-DCMAKE_INSTALL_PREFIX=$(install_dir sanitizers)/resource"
 );
 
 STATIC_OPTIONS=(
@@ -53,14 +47,14 @@ DYNAMIC_OPTIONS=(
 
 	-DLIBCXX_ENABLE_STATIC=OFF
 	-DLIBUNWIND_ENABLE_STATIC=OFF
-	
+
 	# libc++abi not compiled as DLL
 	-DLIBCXXABI_ENABLE_STATIC=ON
 	-DLIBCXXABI_ENABLE_SHARED=OFF
 );
 
-if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "runtime_build" ] \
-	|| [ "$BUILD_TYPE" = "libraries_build" ] || [ "$BUILD_TYPE" = "libraries_test" ]
+if [ "${BUILD_TYPE}" = "release" ] || [ "${BUILD_TYPE}" = "runtime_build" ] \
+	|| [ "${BUILD_TYPE}" = "libraries_build" ] || [ "${BUILD_TYPE}" = "libraries_test" ]
 then
 	CMAKE_OPTIONS+=(-DCMAKE_BUILD_TYPE=Release);
 
@@ -79,10 +73,10 @@ then
 	LLVM_STATIC_RUNTIME_DIR="${BUILD_BASE}/llvm_static_runtime_${LLVM_TAG}";
 	LLVM_DYNAMIC_RUNTIME_DIR="${BUILD_BASE}/llvm_dynamic_runtime_${LLVM_TAG}";
 	LLVM_SANITIZERS_DIR="${BUILD_BASE}/llvm_sanitizers_${LLVM_TAG}";
-elif [ "$BUILD_TYPE" = "runtime_test" ]
+elif [ "${BUILD_TYPE}" = "runtime_test" ]
 then
 	CMAKE_OPTIONS+=(-DCMAKE_BUILD_TYPE=RelWithDebInfo);
-	
+
 	LIBUNWIND_OPTIONS+=(
 		-DLIBUNWIND_ENABLE_ASSERTIONS=ON
 		-DLIBUNWIND_INCLUDE_TESTS=ON
@@ -97,11 +91,11 @@ then
 	LLVM_RUNTIME_DIR="${BUILD_BASE}_test/llvm_runtime_${LLVM_TAG}";
 	LLVM_SANITIZERS_DIR="${BUILD_BASE}_test/llvm_sanitizers_${LLVM_TAG}";
 else
-    echo "Unknown build type.";
-    exit 1;
+	echo "Unknown build type.";
+	exit 1;
 fi
 
-if [ "$SYSTEM" = "lin" ]
+if [ "${SYSTEM}" = "lin" ]
 then
 	LIBCXX_OPTIONS+=(-DLIBCXX_HAS_MUSL_LIBC=ON);
 fi

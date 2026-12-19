@@ -16,17 +16,18 @@ log_header "LLVM runtime";
 
 log_begin "LLVM static runtime configure";
 
-mkcd "$LLVM_STATIC_RUNTIME_DIR";
+mkcd "${LLVM_STATIC_RUNTIME_DIR}";
 cmake -G Ninja \
 	-Wno-dev \
 	"-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx" \
-	"${CMAKE_OPTIONS[@]}" \
+	"-DCMAKE_INSTALL_PREFIX=${SYSROOT_DIR}" \
+	"${CMAKE_RUNTIME_OPTIONS[@]}" \
 	"${LIBUNWIND_OPTIONS[@]}" \
 	"${LIBCXX_ABI_OPTIONS[@]}" \
 	"${LIBCXX_OPTIONS[@]}" \
 	"${STATIC_OPTIONS[@]}" \
 	"${LLVM_SOURCE}/runtimes" \
->>"$LOG_FILE";
+	>>"${LOG_FILE}";
 
 log_end "LLVM static runtime configure";
 
@@ -53,27 +54,28 @@ mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
 cp -T "${LLVM_SOURCE}/libcxx/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++.txt";
 cp -T "${LLVM_SOURCE}/libcxxabi/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libc++abi.txt";
 cp -T "${LLVM_SOURCE}/libunwind/LICENSE.TXT" "${INSTALL_RUNTIME_BASE}/licences/libunwind.txt";
-log_licence "LLVM runtime" >>"$LOG_FILE";
+log_licence "LLVM runtime" >>"${LOG_FILE}";
 
 # ---------------------
 #    dynamic runtime
 # ---------------------
 
-if [ "$DYNAMIC_LIBS" = "ON" ]
+if [ "${DYNAMIC_LIBS}" = "ON" ]
 then
 	log_begin "LLVM dynamic runtime configure";
 
-	mkcd "$LLVM_DYNAMIC_RUNTIME_DIR";
+	mkcd "${LLVM_DYNAMIC_RUNTIME_DIR}";
 	cmake -G Ninja \
 		-Wno-dev \
 		"-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx" \
-		"${CMAKE_OPTIONS[@]}" \
+		"-DCMAKE_INSTALL_PREFIX=${SYSROOT_DIR}" \
+		"${CMAKE_RUNTIME_OPTIONS[@]}" \
 		"${LIBUNWIND_OPTIONS[@]}" \
 		"${LIBCXX_ABI_OPTIONS[@]}" \
 		"${LIBCXX_OPTIONS[@]}" \
 		"${DYNAMIC_OPTIONS[@]}" \
 		"${LLVM_SOURCE}/runtimes" \
-	>>"$LOG_FILE";
+		>>"${LOG_FILE}";
 
 	log_end "LLVM dynamic runtime configure";
 
@@ -82,10 +84,10 @@ then
 	log_end "LLVM dynamic runtime build";
 
 	log_begin "LLVM dynamic runtime install";
-	
+
 	rm -f "${SYSROOT_DIR}/lib/libc++.so" "${SYSROOT_DIR}/lib/libunwind.so"
 	install "${SYSROOT_DIR}" cxx unwind;
-		
+
 	mkdir -p "${INSTALL_RUNTIME_BASE}/dll";
 	move_dll libunwind "${SYSROOT_DIR}/${DLL_DIR}";
 	move_dll libc++ "${SYSROOT_DIR}/${DLL_DIR}";
@@ -100,32 +102,28 @@ fi
 #    sanitizers
 # ----------------
 
-if [ "$BUILD_SANITIZERS" = ON ]
+if [ "${BUILD_SANITIZERS}" = ON ]
 then
 	INSTALL_SANITIZERS_DIR="$(install_dir sanitizers)";
 	SANITIZERS_RESOURCE_DIR="${INSTALL_SANITIZERS_DIR}/resource/lib/${OS_NAME}"
 
 	log_begin "LLVM sanitizers configure";
 
-	mkcd "$LLVM_SANITIZERS_DIR";
+	mkcd "${LLVM_SANITIZERS_DIR}";
 	cmake -G Ninja \
 		-Wno-dev \
-		"${CMAKE_OPTIONS[@]}" \
+		"-DCMAKE_INSTALL_PREFIX=$(install_dir sanitizers)/resource" \
+		"${FULL_RUNTIME_OPTIONS[@]}" \
 		"${COMPILER_RT_OPTIONS[@]}" \
 		"${LLVM_SOURCE}/compiler-rt" \
-	>>"$LOG_FILE";
+		>>"${LOG_FILE}";
 
 	log_end "LLVM sanitizers configure";
 
 	log_begin "LLVM sanitizers build";
-	if [ "$SYSTEM" = "lin" ]
-	then
-		build "${SANITIZERS_COMPONENTS[@]}";
-	else
-		build "${SANITIZERS[@]}";
-	fi
+	build "${SANITIZERS[@]}";
 	log_end "LLVM sanitizers build";
-	
+
 	log_begin "LLVM sanitizers install";
 
 	rm -f "${SANITIZERS_RESOURCE_DIR}/*.so";
@@ -139,13 +137,13 @@ then
 	do
 		name="${dll##*/}";
 		core_name="${name%.*}";
-		move_dll "$core_name" "${SANITIZERS_RESOURCE_DIR}" "${INSTALL_SANITIZERS_DIR}/dll";
+		move_dll "${core_name}" "${SANITIZERS_RESOURCE_DIR}" "${INSTALL_SANITIZERS_DIR}/dll";
 		patch_dll "${INSTALL_SANITIZERS_DIR}/dll" "${core_name}.dll" libc++.dll libunwind.dll libc.dll;
-	done <<<"$SANITIZERS_DLL";
+	done <<<"${SANITIZERS_DLL}";
 
 	log_end "LLVM sanitizers install";
 
 	mkdir -p "${INSTALL_SANITIZERS_DIR}/licences";
 	cp -T "${LLVM_SOURCE}/compiler-rt/LICENSE.TXT" "${INSTALL_SANITIZERS_DIR}/licences/compiler-rt.txt";
-	log_licence "LLVM sanitizers" >>"$LOG_FILE";
+	log_licence "LLVM sanitizers" >>"${LOG_FILE}";
 fi
