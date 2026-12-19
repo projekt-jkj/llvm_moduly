@@ -1,0 +1,17 @@
+{
+	"editor.formatOnSave": true,
+	"editor.defaultFormatter": "jkillian.custom-local-formatters",
+
+	"bashIde.backgroundAnalysisIgnore": [
+		"build/**",
+		"install/**",
+		"source/**"
+	],
+	"customLocalFormatters.formatters":
+	[
+    	{
+      		"command": "beautysh --tab --force-function-style=paronly --variable-style=braces -",
+      		"languages": ["shellscript"]
+    	}
+	]
+}

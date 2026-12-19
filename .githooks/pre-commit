@@ -1,40 +1,53 @@
 #!/bin/bash
 # shellcheck disable=SC1111
+# shellcheck disable=SC2015
+# shellcheck disable=SC2086
 
 diff_grep()
 {
 	git diff --cached --name-only \
-	| grep -E "$1" \
-	| {
+		| grep -E "$1" \
+		| {
 		while read -r -e file
-	do
-		if [ -e "$file" ]
-		then
-			echo "$file";
-		else
-			echo "File „$file“ doesn't exist." >&2;
-		fi
-	done
+		do
+			if [ -e "${file}" ]
+			then
+				echo "${file}";
+			else
+				echo "File „${file}“ doesn't exist." >&2;
+			fi
+		done
 	}
 }
 
 shell_scripts=$(diff_grep "(\.sh|pre-commit)$");
+fail=OFF;
 
-if [ -n "$shell_scripts" ]
+if [ -n "${shell_scripts}" ]
 then
 	echo "=== Shellcheck ==="
-	# shellcheck disable=SC2086
+
 	shellcheck ${shell_scripts} \
-	|| { echo "Commit aborted"; exit 1; }
-	echo OK;
+		&& echo OK || { echo "Failed"; fail=ON; }
+
+
+	echo "=== Shell formatting ===";
+	beautysh --check --tab --force-function-style=paronly --variable-style=braces ${shell_scripts} \
+		&& echo OK || { echo "Failed"; fail=ON; }
 fi
 
 DOCS="doc/info\..*\.txt";
 DOCS_COUNT=$(dir doc/info.*.txt | wc -w);
-DOCS_STAGED=$(git diff --cached --name-only | grep "$DOCS"  | wc -w);
+DOCS_STAGED=$(git diff --cached --name-only | grep "${DOCS}"  | wc -w);
 
-if [ "$DOCS_COUNT" -ne "$DOCS_STAGED" ] && [ "$DOCS_STAGED" -gt 0 ]
+if [ "${DOCS_COUNT}" -ne "${DOCS_STAGED}" ] && [ "${DOCS_STAGED}" -gt 0 ]
 then
 	echo "=== Documentation ==="
 	echo "Warning: documentation was not updated for each language."
+fi
+
+if [ "${fail}" = ON ]
+then
+	echo "Commit aborted";
+	exit 1;
 fi
