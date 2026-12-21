@@ -7,14 +7,14 @@ source "./options/common.sh";
 ACTIVE_PROJECTS="clang;lld";
 DISTRIBUTIONS=("llvm_clang");
 
-if [ "$BUILD_CLANG_TOOLS" = ON ]
+if [ "${BUILD_CLANG_TOOLS}" = ON ]
 then
 	ACTIVE_PROJECTS="${ACTIVE_PROJECTS};clang-tools-extra";
 	DISTRIBUTIONS+=("clang_tools");
 fi
-if [ "$BUILD_LLDB" = ON ]
+if [ "${BUILD_LLDB}" = ON ]
 then
-	ACTIVE_PROJECTS="$ACTIVE_PROJECTS;lldb";
+	ACTIVE_PROJECTS="${ACTIVE_PROJECTS};lldb";
 	DISTRIBUTIONS+=("lldb");
 fi
 
@@ -23,60 +23,63 @@ fi
 # --------------------
 
 CMAKE_OPTIONS=(
-	"-DCMAKE_SYSTEM_NAME=$LLVM_SYSTEM_NAME"
+	"-DCMAKE_SYSTEM_NAME=${LLVM_SYSTEM_NAME}"
 );
 LLVM_OPTIONS=(
-	"-DLLVM_ENABLE_PROJECTS=$ACTIVE_PROJECTS"
+	"-DLLVM_ENABLE_PROJECTS=${ACTIVE_PROJECTS}"
 	"-DLLVM_DISTRIBUTIONS=$(join "${DISTRIBUTIONS[@]}" )"
-	"-DLLVM_BUILD_LLVM_DYLIB=$LINK_DYNAMIC_LLVM"
-    "-DLLVM_LINK_LLVM_DYLIB=$LINK_DYNAMIC_LLVM"
+	"-DLLVM_BUILD_LLVM_DYLIB=${LINK_DYNAMIC_LLVM}"
+	"-DLLVM_LINK_LLVM_DYLIB=${LINK_DYNAMIC_LLVM}"
 	"${LLVM_BASE_OPTIONS[@]}"
 );
 CLANG_OPTIONS=(
-	"-DCLANG_LINK_CLANG_DYLIB=$LINK_DYNAMIC_LLVM"
+	"-DCLANG_LINK_CLANG_DYLIB=${LINK_DYNAMIC_LLVM}"
 	"${CLANG_BASE_OPTIONS[@]}"
 );
 LLD_OPTIONS=(
-	-DLLD_VENDOR="llvm_moduly ($LLVM_MODULY_VERSION)"
+	-DLLD_VENDOR="llvm_moduly (${LLVM_MODULY_VERSION})"
+);
+LLDB_OPTIONS=(
+	-DLLDB_ENABLE_LZMA=OFF
 );
 
 # ----------------------------------
 #    build type dependent options
 # ----------------------------------
 
-if [  "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "llvm_build" ] \
-	|| [ "$BUILD_TYPE" = "runtime_build" ]|| [ "$BUILD_TYPE" = "runtime_test" ] \
-	|| [ "$BUILD_TYPE" = "libraries_build" ]|| [ "$BUILD_TYPE" = "libraries_test" ]
+if [  "${BUILD_TYPE}" = "release" ] || [ "${BUILD_TYPE}" = "llvm_build" ] \
+	|| [ "${BUILD_TYPE}" = "runtime_build" ]|| [ "${BUILD_TYPE}" = "runtime_test" ] \
+	|| [ "${BUILD_TYPE}" = "libraries_build" ]|| [ "${BUILD_TYPE}" = "libraries_test" ]
 then
 	CMAKE_OPTIONS+=(-DCMAKE_BUILD_TYPE=Release);
-    LLVM_OPTIONS+=(
-        -DLLVM_ENABLE_ASSERTIONS=OFF
-        -DLLVM_INCLUDE_TESTS=OFF
-        -DLLVM_BUILD_TESTS=OFF
+	LLVM_OPTIONS+=(
+		-DLLVM_ENABLE_ASSERTIONS=OFF
+		-DLLVM_INCLUDE_TESTS=OFF
+		-DLLVM_BUILD_TESTS=OFF
 		-DCLANG_INCLUDE_TESTS=OFF
 	);
 
 	LLVM_BUILD_DIR="${BUILD_BASE}/llvm_${LLVM_TAG}";
-elif [ "$BUILD_TYPE" = "llvm_test" ]
+elif [ "${BUILD_TYPE}" = "llvm_test" ]
 then
 	CMAKE_OPTIONS+=(-DCMAKE_BUILD_TYPE=RelWithDebInfo);
-    LLVM_OPTIONS+=(
-        -DLLVM_ENABLE_ASSERTIONS=ON
-        -DLLVM_INCLUDE_TESTS=ON
-        -DLLVM_BUILD_TESTS=ON
+	LLVM_OPTIONS+=(
+		-DLLVM_ENABLE_ASSERTIONS=ON
+		-DLLVM_INCLUDE_TESTS=ON
+		-DLLVM_BUILD_TESTS=ON
 		-DCLANG_INCLUDE_TESTS=ON
 	);
 	LLVM_BUILD_DIR="${BUILD_BASE}_test/llvm_${LLVM_TAG}";
 else
-    echo "Unknown build type.";
-    exit 1;
+	echo "Unknown build type.";
+	exit 1;
 fi
 
 # -----------------------
 #    toolset selection
 # -----------------------
 
-case "$TOOLSET" in
+case "${TOOLSET}" in
 	msvc)
 		CMAKE_OPTIONS+=(-DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl);
 		;;
@@ -100,11 +103,11 @@ esac
 source "./options/components.sh";
 LLVM_OPTIONS+=("-DLLVM_llvm_clang_DISTRIBUTION_COMPONENTS=$( join "${LLVM_CLANG[@]}" )");
 
-if [ "$BUILD_CLANG_TOOLS" = ON ]
+if [ "${BUILD_CLANG_TOOLS}" = ON ]
 then
 	LLVM_OPTIONS+=("-DLLVM_clang_tools_DISTRIBUTION_COMPONENTS=$( join "${CLANG_TOOLS[@]}" )");
 fi
-if [ "$BUILD_LLDB" = ON ]
+if [ "${BUILD_LLDB}" = ON ]
 then
 	LLVM_OPTIONS+=("-DLLVM_lldb_DISTRIBUTION_COMPONENTS=$( join "${LLDB[@]}" )");
 fi

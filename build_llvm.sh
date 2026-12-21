@@ -7,7 +7,7 @@ source "./helpers.sh";
 source "./options/llvm_tools.sh";
 
 log_header "LLVM";
-mkcd "$LLVM_BUILD_DIR";
+mkcd "${LLVM_BUILD_DIR}";
 
 # -------------------
 #    configuration
@@ -21,8 +21,9 @@ cmake -G Ninja \
 	"${LLVM_OPTIONS[@]}" \
 	"${CLANG_OPTIONS[@]}" \
 	"${LLD_OPTIONS[@]}" \
-    "${LLVM_SOURCE}/llvm" \
->>"$LOG_FILE";
+	"${LLDB_OPTIONS[@]}" \
+	"${LLVM_SOURCE}/llvm" \
+	>>"${LOG_FILE}";
 
 log_end "LLVM configure";
 
@@ -30,7 +31,7 @@ log_end "LLVM configure";
 #    build
 # -----------
 
-if [ "$BUILD_TYPE" = "llvm_test" ]
+if [ "${BUILD_TYPE}" = "llvm_test" ]
 then
 	log_begin "LLVM build";
 	build_all;
@@ -45,12 +46,12 @@ fi
 
 for dist in "${DISTRIBUTIONS[@]}"
 do
-	log_begin "LLVM build $dist";
-	build_distribution "$dist";
-	log_end "LLVM build $dist";
+	log_begin "LLVM build ${dist}";
+	build_distribution "${dist}";
+	log_end "LLVM build ${dist}";
 done
 
-if [ "$BUILD_TYPE" = "llvm_build" ]
+if [ "${BUILD_TYPE}" = "llvm_build" ]
 then
 	exit 1;
 fi
@@ -63,7 +64,7 @@ log_begin "LLVM install";
 
 for dist in "${DISTRIBUTIONS[@]}"
 do
-	install_distribution "$dist" "$(install_dir "$dist")";
+	install_distribution "${dist}" "$(install_dir "${dist}")";
 done
 
 log_end "LLVM install";
@@ -76,7 +77,7 @@ then
 
 	for dist in "${DISTRIBUTIONS[@]}"
 	do
-		./copy-msys-dependencies.sh "$(install_dir "$dist")" "$MSYS" >>"$LOG_FILE";
+		./copy-msys-dependencies.sh "$(install_dir "${dist}")" "${MSYS}" >>"${LOG_FILE}";
 	done
 
 	log_end "LLVM MSYS dependencies";
