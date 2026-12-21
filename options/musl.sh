@@ -7,7 +7,6 @@ MUSL_OPTIONS=(
 	"--target=${MUSL_TARGET}"
 );
 
-
 if [ "${STATIC_LIBS}" = "OFF" ]
 then
 	MUSL_OPTIONS+=(--disable-static);
@@ -16,3 +15,4 @@ if [ "${DYNAMIC_LIBS}" = "OFF" ]
 then
 	MUSL_OPTIONS+=(--disable-shared);
 fi
+export LDFLAGS="${LDFLAGS} -Wl,-soname,libc.dll";
