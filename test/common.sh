@@ -42,26 +42,14 @@ elif [ "${mode}" = "dynamic" ]
 then
 	build_path="${build_path}_dynamic";
 
-	CFLAGS+=(
-		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
-	);
-	CXXFLAGS+=(
-		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
-	);
 	PATH="${root}/runtime.${target}/dll:${PATH}";
 	export LD_LIBRARY_PATH="${root}/runtime.${target}/dll";
 elif [ "${mode}" = "dynamic_sanitizer" ]
 then
 	build_path="${build_path}_dynamic";
 
-	CFLAGS+=(
-		-shared-libsan
-		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
-	);
-	CXXFLAGS+=(
-		-shared-libsan
-		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
-	);
+	CFLAGS+=(-shared-libsan);
+	CXXFLAGS+=(-shared-libsan);
 	PATH="${root}/sanitizers.${target}/dll:${root}/runtime.${target}/dll:${PATH}";
 	export LD_LIBRARY_PATH="${root}/sanitizers.${target}/dll:${root}/runtime.${target}/dll";
 else
@@ -90,7 +78,13 @@ fi
 if [ "${system}" = "lin" ]
 then
 	LDD="${root}/runtime.${target}/dll/ldd";
-	CXXFLAGS+=(-isystem "${root}/runtime.${target}/sysroot/include/c++/v1");
+	CFLAGS+=(
+		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
+	);
+	CXXFLAGS+=(
+		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
+		-isystem "${root}/runtime.${target}/sysroot/include/c++/v1"
+	);
 elif [ "${system}" = "win" ]
 then
 	LDD="ldd";

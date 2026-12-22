@@ -76,6 +76,10 @@ do
 			OTHER_CPP=ON;
 			ALL_CHECKS=OFF;
 			;;
+		*)
+			echo "Unknown argument: ${arg}";
+			exit 1;
+			;;
 	esac
 done
 
