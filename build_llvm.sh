@@ -34,6 +34,7 @@ log_end "LLVM configure";
 if [ "${BUILD_TYPE}" = "llvm_test" ]
 then
 	log_begin "LLVM build";
+	ninja_clean;
 	build_all;
 	log_end "LLVM build";
 
@@ -44,6 +45,7 @@ then
 	exit 1;
 fi
 
+ninja_clean;
 for dist in "${DISTRIBUTIONS[@]}"
 do
 	log_begin "LLVM build ${dist}";

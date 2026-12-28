@@ -43,6 +43,7 @@ else
 fi
 
 log_begin "LLVM static runtime build";
+ninja_clean;
 build "${LLVM_STATIC_BUILD[@]}";
 log_end "LLVM static runtime build";
 
@@ -80,6 +81,7 @@ then
 	log_end "LLVM dynamic runtime configure";
 
 	log_begin "LLVM dynamic runtime build";
+	ninja_clean;
 	build cxx unwind;
 	log_end "LLVM dynamic runtime build";
 
@@ -121,6 +123,7 @@ then
 	log_end "LLVM sanitizers configure";
 
 	log_begin "LLVM sanitizers build";
+	ninja_clean;
 	build "${SANITIZERS[@]}";
 	log_end "LLVM sanitizers build";
 

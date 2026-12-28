@@ -183,7 +183,8 @@ Shared arguments:
 		gcc = GCC/G++ with its runtime libraries
 		clang = Clang with LLVM runtime libraries
 		clang_gcc = Clang with GCC runtime libraries
-
+-clean
+	Remove all compilation and installation artefacts before new build.  
 -log={}
     File where script output is stored.
     Default: `/dev/stdout`

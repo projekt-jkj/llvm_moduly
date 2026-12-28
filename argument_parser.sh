@@ -17,6 +17,7 @@ CORES=$(nproc);
 INSTALL_PREFIX=$(pwd)/install;
 
 BUILD_TYPE=release;
+CLEAN=OFF;
 
 ARCHITECTURES="all";
 LINK_DYNAMIC_LLVM=ON;
@@ -40,104 +41,108 @@ DYNAMIC_LIBS=ON;
 
 for a in "$@"
 do
-case $a in
-# common options
-	-llvm=*)
-		LLVM_TAG="llvmorg-${a#*=}";
-		;;
-	-mingw=*)
-		MINGW_TAG="${a#*=}";
-		;;
-	-musl=*)
-		MUSL_TAG="${a#*=}";
-		;;
-	-linux=*)
-		LINUX_TAG="${a#*=}";
-		;;
+	case ${a} in
+			# common options
+		-llvm=*)
+			LLVM_TAG="llvmorg-${a#*=}";
+			;;
+		-mingw=*)
+			MINGW_TAG="${a#*=}";
+			;;
+		-musl=*)
+			MUSL_TAG="${a#*=}";
+			;;
+		-linux=*)
+			LINUX_TAG="${a#*=}";
+			;;
 
-	-target=*)
-		TARGET="${a#*=}";
-		;;
-	-toolset=*)
-		TOOLSET="${a#*=}";
-		;;
-	-log=*)
-		LOG_FILE="${a#*=}";
-		;;
-	-cores=*)
-        CORES="${a#*=}";
-        ;;
-	-install_prefix=*)
-        INSTALL_PREFIX="${a#*=}";
-		;;
+		-target=*)
+			TARGET="${a#*=}";
+			;;
+		-toolset=*)
+			TOOLSET="${a#*=}";
+			;;
+		-clean=*)
+			CLEAN=ON;
+			;;
 
-# LLVM options
-	-build_type=*)
-        BUILD_TYPE="${a#*=}";
-		;;
-	-clang=*)
-		CLANG_PATH="${a#*=}";
-		;;
+		-log=*)
+			LOG_FILE="${a#*=}";
+			;;
+		-cores=*)
+			CORES="${a#*=}";
+			;;
+		-install_prefix=*)
+			INSTALL_PREFIX="${a#*=}";
+			;;
 
-# build_llvm options
-	-architectures=*)
-        ARCHITECTURES="${a#*=}";
-		;;
-	-use_static_llvm_libraries)
-		LINK_DYNAMIC_LLVM=OFF;
-		;;
-	-clang_tools)
-		BUILD_CLANG_TOOLS=ON;
-		;;
-	-lldb)
-		BUILD_LLDB=ON;
-		;;
+			# LLVM options
+		-build_type=*)
+			BUILD_TYPE="${a#*=}";
+			;;
+		-clang=*)
+			CLANG_PATH="${a#*=}";
+			;;
 
-	-msys=*)
-		MSYS="${a#*=}";
-		;;
-	-allow_optional_dependencies)
-		OPTIONAL_DEPENDENCIES=ON;
-		;;
-	-force_optional_dependencies)
-		OPTIONAL_DEPENDENCIES=FORCE_ON;
-		;;
+			# build_llvm options
+		-architectures=*)
+			ARCHITECTURES="${a#*=}";
+			;;
+		-use_static_llvm_libraries)
+			LINK_DYNAMIC_LLVM=OFF;
+			;;
+		-clang_tools)
+			BUILD_CLANG_TOOLS=ON;
+			;;
+		-lldb)
+			BUILD_LLDB=ON;
+			;;
 
-# common libraries options
-	-static_libs)
-		STATIC_LIBS=ON;
-		DYNAMIC_LIBS=OFF;
-		;;
-	-dynamic_libs)
-		DYNAMIC_LIBS=ON;
-		STATIC_LIBS=OFF;
-		;;
+		-msys=*)
+			MSYS="${a#*=}";
+			;;
+		-allow_optional_dependencies)
+			OPTIONAL_DEPENDENCIES=ON;
+			;;
+		-force_optional_dependencies)
+			OPTIONAL_DEPENDENCIES=FORCE_ON;
+			;;
 
-# build_llvm_runtime options
-	-sanitizers)
-		BUILD_SANITIZERS=ON;
-		;;
+			# common libraries options
+		-static_libs)
+			STATIC_LIBS=ON;
+			DYNAMIC_LIBS=OFF;
+			;;
+		-dynamic_libs)
+			DYNAMIC_LIBS=ON;
+			STATIC_LIBS=OFF;
+			;;
 
-# build_llvm_libraries options
-	-clang_libraries)
-		BUILD_CLANG_LIBRARIES=ON;
-		;;
-	-llvm_libraries)
-		BUILD_LLVM_LIBRARIES=ON;
-		;;
+			# build_llvm_runtime options
+		-sanitizers)
+			BUILD_SANITIZERS=ON;
+			;;
 
-# build_mingw options
-	-disable_win_threads)
-		ENABLE_WIN_THREADS=OFF;
-		;;
+			# build_llvm_libraries options
+		-clang_libraries)
+			BUILD_CLANG_LIBRARIES=ON;
+			;;
+		-llvm_libraries)
+			BUILD_LLVM_LIBRARIES=ON;
+			;;
 
-# fail if argument is unknown
-# if the argument is known but not used,
-# don't fail or warn (this is due to simplicity)
-    *)
-        echo "Unknown argument '$a'";
-        exit 1;
-        ;;
+			# build_mingw options
+		-disable_win_threads)
+			ENABLE_WIN_THREADS=OFF;
+			;;
+
+			# fail if argument is unknown
+			# if the argument is known but not used,
+			# don't fail or warn (this is due to simplicity)
+		*)
+			echo "Unknown argument '$a'";
+			exit 1;
+			;;
 	esac
 done
 
@@ -153,7 +158,7 @@ detect_system()
 			;;
 		GNU/Linux)
 			echo "lin";
-			;; 
+			;;
 		*)
 			uname -o;
 			;;
@@ -177,7 +182,7 @@ then
 	SYSTEM=${TARGET%%_+([^_])};
 	PLATFORM=${TARGET##+([^_])_};
 
-	if [ -z "$SYSTEM" ] || [ -z "$PLATFORM" ]
+	if [ -z "${SYSTEM}" ] || [ -z "${PLATFORM}" ]
 	then
 		echo "Invalid target '$TARGET'.";
 		exit 1;
@@ -188,12 +193,12 @@ else
 	PLATFORM=$(detect_platform);
 	TARGET="${SYSTEM}_${PLATFORM}";
 
-    echo "Target not specified.";
+	echo "Target not specified.";
 	echo "Detected: ${TARGET}.";
 fi
 
 # platform name is used to initialize MinGW and Musl options
-if [ "$PLATFORM" = "x64" ]
+if [ "${PLATFORM}" = "x64" ]
 then
 	MINGW_PLATFORM_ARGS=(--disable-lib32 --enable-lib64);
 	MINGW_TARGET="x86_64-w64-mingw32";
@@ -205,7 +210,7 @@ else
 fi
 
 # system name is used to initialize CMAKE_SYSTEM_NAME option for LLVM build
-if [ "$SYSTEM" = "win" ]
+if [ "${SYSTEM}" = "win" ]
 then
 	EXE=".exe";
 	DLL="dll";
@@ -214,7 +219,7 @@ then
 	OS_NAME="windows";
 	LLVM_SYSTEM_NAME="Windows";
 	LLVM_PLATFORM_NAME="x86_64";
-elif [ "$SYSTEM" = "lin" ]
+elif [ "${SYSTEM}" = "lin" ]
 then
 	EXE="";
 	DLL="so";
@@ -225,20 +230,20 @@ then
 	LLVM_PLATFORM_NAME="x86_64";
 else
 	echo "Target '$TARGET' isn't supported (unknown system).";
-    exit 1;
+	exit 1;
 fi
 
 # full target is used to initialize default target for Clang
 # and for LLVM runtime build
-if [ "$TARGET" = "win_x64" ]
+if [ "${TARGET}" = "win_x64" ]
 then
 	LLVM_TARGET="x86_64-jkj-windows-gnu";
-elif [ "$TARGET" = "lin_x64" ]
+elif [ "${TARGET}" = "lin_x64" ]
 then
 	LLVM_TARGET="x86_64-jkj-linux-musl";
 else
 	echo "Target '$TARGET' isn't supported (unknown target).";
-    exit 1;
+	exit 1;
 fi
 
 # -------------------------

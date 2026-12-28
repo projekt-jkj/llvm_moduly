@@ -15,17 +15,18 @@ mkcd "${MUSl_DIR}";
 log_begin "Musl configure";
 "${MUSL_SOURCE}/configure" \
 	"${MUSL_OPTIONS[@]}" \
->>"$LOG_FILE";
+	>>"${LOG_FILE}";
 log_end "Musl configure";
 
 log_begin "Musl build";
-make "-j$CORES" >>"$LOG_FILE";
+make_clean;
+make "-j${CORES}" >>"${LOG_FILE}";
 log_end "Musl build";
 
 log_begin "Musl install";
 
 rm -f "${SYSROOT_DIR}/lib/libc.so"
-make install >>"$LOG_FILE";
+make install >>"${LOG_FILE}";
 
 if [ "${DYNAMIC_LIBS}" = "ON" ]
 then
@@ -37,8 +38,8 @@ fi
 
 log_end "Musl install";
 
-mkdir -p "$INSTALL_RUNTIME_BASE/licences";
+mkdir -p "${INSTALL_RUNTIME_BASE}/licences";
 cp -T \
 	"${MUSL_SOURCE}/COPYRIGHT" \
-	"$INSTALL_RUNTIME_BASE/licences/musl.txt";
-log_licence "Musl" >>"$LOG_FILE";
+	"${INSTALL_RUNTIME_BASE}/licences/musl.txt";
+log_licence "Musl" >>"${LOG_FILE}";

@@ -183,6 +183,8 @@ Společné argumenty:
 		gcc = GCC/G++ a jeho runtime knihovny
 		clang = Clang a LLVM runtime knihovny
 		clang_gcc = Clang a GCC runtime knihovny
+-clean
+	Odstraní všechny kompilační a instalační mezivýsledky před novým sestavením.  
 
 -log={}
 	Soubor, do kterého je uložen standardní výstup skriptů.

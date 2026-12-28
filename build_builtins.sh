@@ -23,6 +23,7 @@ cmake -G Ninja \
 log_end "Compiler-rt builtins configure";
 
 log_begin "Compiler-rt builtins build";
+ninja_clean;
 build "${COMPILER_BUILTINS[@]}";
 log_end "Compiler-rt builtins build";
 
