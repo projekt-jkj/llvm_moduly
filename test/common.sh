@@ -78,13 +78,13 @@ fi
 if [ "${system}" = "lin" ]
 then
 	LDD="${root}/runtime.${target}/dll/ldd";
-	CFLAGS+=(
-		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
-	);
-	CXXFLAGS+=(
-		"-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1"
-		-isystem "${root}/runtime.${target}/sysroot/include/c++/v1"
-	);
+	CXXFLAGS+=(-isystem "${root}/runtime.${target}/sysroot/include/c++/v1");
+
+	if [ "${mode}" != "static" ]
+	then
+		CFLAGS+=("-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1");
+		CXXFLAGS+=("-Wl,--dynamic-linker=${root}/runtime.${target}/dll/ld-musl-x86_64.so.1");
+	fi
 elif [ "${system}" = "win" ]
 then
 	LDD="ldd";
