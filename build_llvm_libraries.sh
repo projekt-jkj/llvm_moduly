@@ -65,7 +65,35 @@ log_begin "LLVM libraries install";
 
 for dist in "${DISTRIBUTIONS[@]}"
 do
-	install_distribution "$dist" "$(install_dir "$dist")";
+	rm -f "$(install_dir "${dist}")/lib/*.so";
+	install_distribution "${dist}" "$(install_dir "${dist}")";
 done
+
+if [ "${DYNAMIC_LIBS}" = ON ]
+then
+	lib_llvm="libLLVM-${LLVM_MAJOR_VERSION}";
+
+	if [ "${BUILD_LLVM_LIBRARIES}" = ON ]
+	then
+		llvm_install_dir="$(install_dir llvm_libraries)";
+
+		mkdir -p "${llvm_install_dir}/dll";
+		move_dll "${lib_llvm}" "${llvm_install_dir}/${DLL_DIR}" "${llvm_install_dir}/dll";
+		patch_dll "${llvm_install_dir}/dll" "${lib_llvm}.dll" libc++.dll libunwind.dll libc.dll;
+	fi
+	if [ "${BUILD_CLANG_LIBRARIES}" = ON ]
+	then
+		clang_install_dir="$(install_dir clang_libraries)";
+		mkdir -p "${clang_install_dir}/dll";
+
+		move_dll "${lib_llvm}" "${clang_install_dir}/${DLL_DIR}" "${clang_install_dir}/dll";
+		move_dll libclang "${clang_install_dir}/${DLL_DIR}" "${clang_install_dir}/dll";
+		move_dll libclang-cpp "${clang_install_dir}/${DLL_DIR}" "${clang_install_dir}/dll";
+
+		patch_dll "${clang_install_dir}/dll" "${lib_llvm}.dll" libc++.dll libunwind.dll libc.dll;
+		patch_dll "${clang_install_dir}/dll" libclang.dll "${lib_llvm}.dll" libc++.dll libc.dll;
+		patch_dll "${clang_install_dir}/dll" libclang-cpp.dll "${lib_llvm}.dll" libc++.dll libc.dll;
+	fi
+fi
 
 log_end "LLVM libraries install";

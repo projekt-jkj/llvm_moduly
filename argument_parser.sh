@@ -12,6 +12,11 @@ MINGW_TAG="v14.0.0";
 MUSL_TAG="v1.2.6";
 LINUX_TAG="v7.2";
 
+shopt -s extglob;
+LLVM_VERSION=${LLVM_TAG##+(?)-};
+LLVM_MAJOR_VERSION=${LLVM_VERSION%%.+(?)};
+shopt -u extglob;
+
 LOG_FILE="/dev/stdout";
 CORES=$(nproc);
 INSTALL_PREFIX=$(pwd)/install;

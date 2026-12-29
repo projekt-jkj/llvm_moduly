@@ -46,7 +46,7 @@ LLDB=(
 	liblldb
 );
 
-if [ "$LINK_DYNAMIC_LLVM" = "ON" ]
+if [ "${LINK_DYNAMIC_LLVM}" = "ON" ]
 then
 	LLVM_CLANG+=(clang-cpp LLVM);
 	CLANG_TOOLS+=(clang-cpp LLVM);
@@ -59,15 +59,15 @@ fi
 
 CLANG_LIBRARIES=(clang-headers);
 
-if [ "$DYNAMIC_LIBS" ]
+if [ "${DYNAMIC_LIBS}" = ON ]
 then
-	CLANG_LIBRARIES+=(libclang clang-cpp)
+	CLANG_LIBRARIES+=(libclang clang-cpp LLVM)
 fi
-if [ "$STATIC_LIBS" ]
+if [ "${STATIC_LIBS}" = ON ]
 then
 	CLANG_LIBRARIES+=(
 		libclang_static
-	
+
 		clangAnalysis
 		clangAnalysisFlowSensitive
 		clangAnalysisFlowSensitiveModels
@@ -100,7 +100,7 @@ then
 		clangRewriteFrontend
 		clangScalableStaticAnalysisAnalyses
 		clangScalableStaticAnalysisCore
- 		clangScalableStaticAnalysisFrontend
+		clangScalableStaticAnalysisFrontend
 		clangScalableStaticAnalysisSourceTransformation
 		clangScalableStaticAnalysisTool
 		clangSema
@@ -123,11 +123,11 @@ fi
 
 LLVM_LIBRARIES=(llvm-headers);
 
-if [ "$DYNAMIC_LIBS" ]
+if [ "${DYNAMIC_LIBS}" = ON ]
 then
 	LLVM_LIBRARIES+=(LLVM)
 fi
-if [ "$STATIC_LIBS" ]
+if [ "${STATIC_LIBS}" = ON ]
 then
 	LLVM_LIBRARIES+=(
 		LLVMABI
@@ -182,7 +182,7 @@ then
 		LLVMFuzzMutate
 		LLVMGlobalISel
 		LLVMHipStdPar
-		LLVMHTTP	
+		LLVMHTTP
 		LLVMInstCombine
 		LLVMInstrumentation
 		LLVMInterfaceStub
@@ -249,7 +249,7 @@ fi
 #    LLVM runtime
 # ------------------
 
-if [ "$SYSTEM" = lin ]
+if [ "${SYSTEM}" = lin ]
 then
 	COMPILER_BUILTINS=(builtins crt);
 	SANITIZERS=(asan ubsan tsan lsan);
