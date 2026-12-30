@@ -12,5 +12,4 @@ source "target/common.sh";
 	-sanitizers \
 	-clang_libraries \
 	-llvm_libraries \
-	-static_libs \
 	"$@";

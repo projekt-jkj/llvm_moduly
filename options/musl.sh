@@ -5,6 +5,7 @@ MUSL_OPTIONS=(
 	"--prefix=${SYSROOT_DIR}"
 	"--syslibdir=${SYSROOT_DIR}"
 	"--target=${MUSL_TARGET}"
+	"LDFLAGS=${LDFLAGS:-} -Wl,-soname,libc.dll"
 );
 
 if [ "${STATIC_LIBS}" = "OFF" ]
@@ -15,4 +16,3 @@ if [ "${DYNAMIC_LIBS}" = "OFF" ]
 then
 	MUSL_OPTIONS+=(--disable-shared);
 fi
-export LDFLAGS="${LDFLAGS:-} -Wl,-soname,libc.dll";
