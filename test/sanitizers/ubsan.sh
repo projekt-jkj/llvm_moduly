@@ -43,5 +43,5 @@ log_dependencies;
 "${LDD}" "${EXE}" || true;
 
 shopt -s nullglob;
-rm "${root}/sanitizers.${target}/resource/lib"/*/libclang_rt.builtins-*.a;
-rm "${root}/sanitizers.${target}/resource/lib"/*/clang_rt.crt*.o;
+rm -f "${root}/sanitizers.${target}/resource/lib"/*/libclang_rt.builtins-*.a;
+rm -f "${root}/sanitizers.${target}/resource/lib"/*/clang_rt.crt*.o;

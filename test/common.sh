@@ -60,7 +60,11 @@ fi
 if [ "${mode}" = "static_sanitizer" ] || [ "${mode}" = "dynamic_sanitizer" ]
 then
 	cp "${root}/runtime.${target}/resource/lib"/*/*.a "${root}/sanitizers.${target}/resource/lib"/*;
-	cp "${root}/runtime.${target}/resource/lib"/*/*.o "${root}/sanitizers.${target}/resource/lib"/* || true;
+
+	if [ "${system}" = "lin" ]
+	then
+		cp "${root}/runtime.${target}/resource/lib"/*/*.o "${root}/sanitizers.${target}/resource/lib"/*;
+	fi
 
 	CFLAGS+=(
 		"-idirafter" "${root}/runtime.${target}/resource/include"
