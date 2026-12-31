@@ -9,26 +9,26 @@ components=();
 
 for a in "$@"
 do
-case $a in
-	-from=*)
-		FROM="${a#*=}";
-		;;
-	-to=*)
-		TO="${a#*=}";
-		;;
-	-target=*)
-		TARGET="${a#*=}";
-		;;
-	*)
-		components+=("$a");
-esac
+	case ${a} in
+		-from=*)
+			FROM="${a#*=}";
+			;;
+		-to=*)
+			TO="${a#*=}";
+			;;
+		-target=*)
+			TARGET="${a#*=}";
+			;;
+		*)
+			components+=("${a}");
+	esac
 done
 
 mkdir -p "${TO}";
 
 install()
 {
-	cp -r "-t${TO}" "$1"/*; 
+	cp -R "-t${TO}" "$1"/*;
 }
 
 if [ "${#components[@]}" = 0 ]
@@ -43,9 +43,9 @@ then
 	fi
 
 	shopt -s nullglob;
-	for c in $pattern
+	for c in ${pattern}
 	do
-		install "$c";
+		install "${c}";
 	done
 	shopt -u nullglob;
 else
@@ -55,9 +55,9 @@ else
 	do
 		if [ -v TARGET ]
 		then
-			install "${FROM}/$c.${TARGET}";
+			install "${FROM}/${c}.${TARGET}";
 		else
-			install "${FROM}/$c";
+			install "${FROM}/${c}";
 		fi
 	done
 fi

@@ -18,30 +18,30 @@ pack_and_install()
 
 	target="${1##+(?).}";
 	target="${target%%/+(?)}";
-	
-	tar_name="${WHERE}/$2_${target}.tar.xz";
 
-	tar --xz -cf "$tar_name" -- *;
-	echo "$tar_name created";
+	tar_name="${WHERE}/$2.tar.xz";
 
-	if [ -n "$TAG" ]
+	tar --xz -cf "${tar_name}" -- *;
+	sha256sum "${tar_name}" >"${tar_name}.sum";
+	gpg --armor --detach-sign "${tar_name}.sum";
+	echo "${tar_name} created";
+
+	gpg --verify "${tar_name}.sum.asc" "${tar_name}.sum"
+	sha256sum --check "${tar_name}.sum"
+
+	if [ -n "${TAG}" ]
 	then
-		gh release upload "$TAG" "$tar_name";
-		echo "$tar_name uploaded to $TAG";
+		gh release upload "${TAG}" "${tar_name}";
+		echo "${tar_name} uploaded to ${TAG}";
 	fi
 
 	cd - &>/dev/null;
 }
 
-mkdir -p "$WHERE";
+mkdir -p "${WHERE}";
 
-for package in "${INSTALLATION_PATH}"/tools.*/* "${INSTALLATION_PATH}"/libraries.*/*
+for package in "${INSTALLATION_PATH}"/*
 do
 	name=${package##+(?)/};
-	pack_and_install "$package" "$name";
-done
-
-for package in "${INSTALLATION_PATH}"/runtime.*
-do
-	pack_and_install "$package" "runtime";
+	pack_and_install "${package}" "${name}";
 done

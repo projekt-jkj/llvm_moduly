@@ -124,7 +124,6 @@ patch_dll()
 		dependencies="$(patchelf --print-needed "${path}/${name}")";
 		for dll in ${dependencies}
 		do
-			echo "${dll}";
 			patchelf --remove-needed "${dll}" "${path}/${name}";
 		done
 
